@@ -1,0 +1,25 @@
+{
+  "query": "engineer in Texas",
+  "thread_id": "sample-002",
+  "status": "done",
+  "postings_count": 41,
+  "search_params": {
+    "what": "engineer",
+    "where": "texas",
+    "title_only": false
+  },
+  "stats": {
+    "count": 29,
+    "min": 70000,
+    "max": 180000,
+    "median": 118000,
+    "mean": 121500
+  },
+  "confidence": 0.68,
+  "resume_fit": null,
+  "clarification_questions": [
+    "What type of engineering are you interested in? (e.g. software, mechanical, civil, electrical)",
+    "Do you prefer a specific Texas city, or are you open statewide?",
+    "Are you open to remote or hybrid roles, or strictly on-site?"
+  ]
+}

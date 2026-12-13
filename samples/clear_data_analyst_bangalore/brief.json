@@ -1,0 +1,20 @@
+{
+  "query": "data analyst in Bangalore",
+  "thread_id": "sample-001",
+  "status": "done",
+  "postings_count": 24,
+  "search_params": {
+    "what": "data analyst",
+    "where": "bangalore",
+    "title_only": false
+  },
+  "stats": {
+    "count": 18,
+    "min": 600000,
+    "max": 1800000,
+    "median": 1050000,
+    "mean": 1080000
+  },
+  "confidence": 0.72,
+  "resume_fit": null
+}

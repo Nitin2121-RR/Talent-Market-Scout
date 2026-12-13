@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Market Scout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent:     '#7A5AFD',
+            success:    '#34D399',
+            warning:    '#FBBF24',
+            'dp':  '#CABEFF',   // dark-primary
+            'dop': '#31009A',   // dark-on-primary
+            'dpc': '#947DFF',   // dark-primary-container
+            'ds':  '#131316',   // dark-surface
+            'dsl': '#1B1B1E',   // dark-surface-container-low
+            'dsc': '#1F1F22',   // dark-surface-container
+            'dsch':'#2A2A2D',   // dark-surface-container-high
+            'dsb': '#39393C',   // dark-surface-bright
+            'dos': '#E4E1E6',   // dark-on-surface
+            'dosv':'#C9C4D8',   // dark-on-surface-variant
+            'dov': '#484555',   // dark-surface-variant
+            'do':  '#938EA1',   // dark-outline
+            'dov2':'#484555',   // dark-outline-variant
+            'dis': '#E4E1E6',   // dark-inverse-surface
+            'dois':'#303033',   // dark-inverse-on-surface
+          },
+          fontFamily: {
+            display:  ['"Alatsi"', 'sans-serif'],
+            headline: ['"Alatsi"', 'sans-serif'],
+            body:     ['"Instrument Sans"', 'sans-serif'],
+            mono:     ['"Red Hat Mono"', 'monospace'],
+          },
+          borderRadius: {
+            sm: '6px', DEFAULT: '8px', md: '12px',
+            lg: '16px', xl: '20px', full: '9999px',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=block" rel="stylesheet" />
+
+  <style>
+    /* ── scrollbar ── */
+    ::-webkit-scrollbar          { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track    { background: transparent; }
+    ::-webkit-scrollbar-thumb    { background: rgba(72,69,85,.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(147,142,161,.6); }
+
+    /* ── dot-grid background ── */
+    .dot-grid {
+      background-image: radial-gradient(rgba(147,142,161,.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* ── composer glow ── */
+    .composer-glow {
+      box-shadow: 0 0 0 1px rgba(122,90,253,.4), 0 0 32px -8px rgba(122,90,253,.25);
+    }
+    .composer-glow:focus-within {
+      box-shadow: 0 0 0 1px rgba(202,190,255,.7), 0 0 40px -6px rgba(122,90,253,.38);
+    }
+
+    /* ── material icons inline ── */
+    .material-symbols-outlined {
+      display: inline-block; font-family: 'Material Symbols Outlined';
+      font-weight: normal; font-style: normal;
+      font-size: 1em; line-height: 1;
+      white-space: nowrap; direction: ltr;
+      vertical-align: middle; overflow: hidden;
+    }
+
+    /* ── markdown prose inside assistant bubbles ── */
+    .prose-scout h2  { font-size:1.05rem; font-weight:600; margin:1rem 0 .35rem; color:#CABEFF; }
+    .prose-scout h3  { font-size:.95rem;  font-weight:600; margin:.8rem 0 .3rem; color:#C9C4D8; }
+    .prose-scout p   { margin:.4rem 0; line-height:1.65; }
+    .prose-scout ul  { margin:.35rem 0 .35rem 1.1rem; list-style:disc; }
+    .prose-scout ol  { margin:.35rem 0 .35rem 1.1rem; list-style:decimal; }
+    .prose-scout li  { margin:.2rem 0; line-height:1.6; }
+    .prose-scout strong { color:#E4E1E6; font-weight:600; }
+    .prose-scout code {
+      background:#0E0E11; border:1px solid #484555;
+      border-radius:4px; padding:1px 5px;
+      font-family:'Red Hat Mono',monospace; font-size:.82em; color:#CABEFF;
+    }
+    .prose-scout pre {
+      background:#0E0E11; border:1px solid #484555;
+      border-radius:8px; padding:.85rem 1rem;
+      overflow-x:auto; margin:.5rem 0;
+    }
+    .prose-scout pre code { background:none; border:none; padding:0; color:#E4E1E6; }
+    .prose-scout table { border-collapse:collapse; width:100%; margin:.5rem 0; font-size:.85rem; }
+    .prose-scout th   { background:#2A2A2D; color:#CABEFF; padding:.4rem .7rem; text-align:left; border:1px solid #484555; }
+    .prose-scout td   { padding:.35rem .7rem; border:1px solid #2A2A2D; }
+    .prose-scout tr:nth-child(even) td { background:#1B1B1E; }
+    .prose-scout a    { color:#CABEFF; text-decoration:underline; }
+
+    /* ── typing dots ── */
+    @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+    .dot { display:inline-block; width:6px; height:6px; border-radius:50%;
+           background:#938EA1; margin:0 2px; animation:blink 1.2s infinite; }
+    .dot:nth-child(2) { animation-delay:.2s; }
+    .dot:nth-child(3) { animation-delay:.4s; }
+
+    /* ── clarification card ── */
+    .clarify-card {
+      border: 1px solid #FBBF24;
+      border-radius: 12px;
+      background: #1a1500;
+      padding: 1rem 1.1rem;
+    }
+    .clarify-card .clarify-title {
+      font-size: .8rem; font-weight: 600; letter-spacing: .05em;
+      color: #FBBF24; text-transform: uppercase; margin-bottom: .6rem;
+    }
+    .clarify-card ol   { margin: 0 0 .9rem 1.1rem; list-style: decimal; }
+    .clarify-card li   { color: #E4E1E6; font-size: .875rem; line-height: 1.6; margin: .2rem 0; }
+    .clarify-card textarea {
+      width: 100%; background: #0f172a; border: 1px solid #484555;
+      border-radius: 8px; padding: .6rem .8rem; color: #E4E1E6;
+      font-size: .875rem; resize: none; outline: none;
+      font-family: inherit; line-height: 1.5;
+    }
+    .clarify-card textarea:focus { border-color: #FBBF24; }
+    .clarify-card .clarify-hint  { font-size: .75rem; color: #64748b; margin-top: .35rem; }
+    .clarify-card .clarify-btn {
+      margin-top: .65rem; display: inline-flex; align-items: center; gap: .4rem;
+      padding: .45rem 1.1rem; border-radius: 9999px;
+      background: #FBBF24; color: #1a1500; font-size: .82rem; font-weight: 600;
+      border: none; cursor: pointer; transition: background .15s;
+    }
+    .clarify-card .clarify-btn:hover  { background: #f59e0b; }
+    .clarify-card .clarify-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    [hidden] { display:none !important; }
+  </style>
+</head>
+
+<body class="bg-ds text-dos font-body antialiased dot-grid flex flex-col min-h-screen">
+
+  <!-- ══════════════════ TOP BAR ══════════════════ -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-6 py-3
+                 bg-ds/90 backdrop-blur border-b border-dov2/40">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <span class="text-xl" aria-hidden="true">🔍</span>
+      <span class="font-headline text-lg font-semibold tracking-tight text-dos">
+        Talent Market Scout
+      </span>
+      <span class="text-[11px] px-2 py-0.5 rounded-full border border-dov2 text-dosv">BETA</span>
+    </div>
+
+    <!-- Right controls -->
+    <div class="flex items-center gap-2">
+      <!-- Resume badge (shown when file attached) -->
+      <div id="resume-badge" hidden
+           class="flex items-center gap-1.5 px-3 py-1 rounded-full
+                  bg-dsch border border-dov2 text-dosv text-xs">
+        <span class="material-symbols-outlined text-[14px] text-accent">description</span>
+        <span id="resume-badge-name" class="max-w-[140px] truncate"></span>
+        <button id="resume-badge-remove" aria-label="Remove resume"
+                class="ml-0.5 text-dosv hover:text-dos transition-colors">
+          <span class="material-symbols-outlined text-[13px]">close</span>
+        </button>
+      </div>
+
+      <!-- New chat -->
+      <button id="btn-new-chat" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                     bg-dis text-dois text-sm font-medium
+                     hover:bg-accent hover:text-white transition-colors">
+        <span class="material-symbols-outlined text-[15px]">add</span>
+        New Chat
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════ CHAT AREA ══════════════════ -->
+  <main class="flex-1 flex flex-col items-center w-full overflow-hidden">
+
+    <!-- Scrollable message feed -->
+    <div id="chat-feed" class="flex-1 w-full max-w-3xl overflow-y-auto px-4 py-8 flex flex-col gap-6">
+
+      <!-- ── Welcome splash (hidden once first message sent) ── -->
+      <div id="welcome" class="my-auto flex flex-col gap-6 py-10">
+        <div>
+          <h1 class="font-headline text-3xl md:text-4xl font-normal text-dos leading-tight">
+            What role are you<br>scouting today?
+          </h1>
+          <p class="mt-2 text-dosv text-sm max-w-prose">
+            Tell me a job title and location — I'll pull live postings, salary ranges,
+            and a market brief. Upload your resume for a fit score.
+          </p>
+        </div>
+
+        <!-- Starter prompts -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" class="starter text-left rounded-md bg-dsl border border-dov2
+                  hover:bg-dsch p-4 flex flex-col gap-1 transition-colors"
+            data-prompt="Find software engineer roles in Austin, Texas with salary data">
+            <span class="text-sm font-semibold text-dos">Software Engineer · Austin</span>
+            <span class="text-xs text-dosv">Live postings + salary ranges</span>
+          </button>
+          <button type="button" class="starter text-left rounded-md bg-dsl border border-dov2
+                  hover:bg-dsch p-4 flex flex-col gap-1 transition-colors"
+            data-prompt="Data analyst jobs in Bangalore — what's the market like?">
+            <span class="text-sm font-semibold text-dos">Data Analyst · Bangalore</span>
+            <span class="text-xs text-dosv">Market brief + top skills</span>
+          </button>
+          <button type="button" class="starter text-left rounded-md bg-dsl border border-dov2
+                  hover:bg-dsch p-4 flex flex-col gap-1 transition-colors"
+            data-prompt="Remote product manager roles in the UK — salary and demand?">
+            <span class="text-sm font-semibold text-dos">Product Manager · Remote UK</span>
+            <span class="text-xs text-dosv">Remote demand + compensation</span>
+          </button>
+          <button type="button" class="starter text-left rounded-md bg-dsl border border-dov2
+                  hover:bg-dsch p-4 flex flex-col gap-1 transition-colors"
+            data-prompt="What skills do I need to transition from data analyst to machine learning engineer?">
+            <span class="text-sm font-semibold text-dos">Career Transition Advice</span>
+            <span class="text-xs text-dosv">Skills gap + next steps</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages injected here by JS -->
+
+    </div>
+
+    <!-- ══════════════════ COMPOSER ══════════════════ -->
+    <div class="w-full max-w-3xl px-4 pb-4 pt-2">
+      <form id="composer" class="composer-glow rounded-xl bg-dsl p-4 flex flex-col gap-3
+                                  transition-shadow">
+        <textarea id="msg-input" rows="2" aria-label="Message"
+                  placeholder="Ask about jobs, salary, or career direction…"
+                  class="w-full resize-none bg-transparent border-0 p-0
+                         text-sm text-dos placeholder:text-dosv focus:ring-0 leading-relaxed">
+        </textarea>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <!-- Left: attach resume -->
+          <div class="flex items-center gap-2">
+            <input type="file" id="resume-input" accept=".pdf,.docx,.txt" class="hidden" />
+            <button type="button" id="btn-attach"
+                    aria-label="Attach resume"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full
+                           border border-dov2 text-dosv text-xs
+                           hover:border-accent hover:text-dos transition-colors">
+              <span class="material-symbols-outlined text-[14px]">attach_file</span>
+              Attach resume
+            </button>
+          </div>
+
+          <!-- Right: send -->
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-dosv hidden sm:block">
+              Enter to send · Shift+Enter new line
+            </span>
+            <button id="btn-send" type="submit" aria-label="Send"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-full
+                           bg-dis text-dois hover:bg-accent hover:text-white
+                           transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- ══════════════════ SCRIPT ══════════════════ -->
+  <script>
+  (() => {
+    /* ── state ── */
+    // Generate a session ID once on page load and keep it for the whole session.
+    // It is only replaced when the user explicitly clicks "New Chat".
+    function newThreadId() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+    let threadId = localStorage.getItem('tms_thread_id') || (() => {
+      const id = newThreadId();
+      localStorage.setItem('tms_thread_id', id);
+      return id;
+    })();
+    let waiting    = false;
+    let needsInput = false;
+    let resumeFile = null;
+
+    /* ── DOM refs ── */
+    const feed        = document.getElementById('chat-feed');
+    const welcome     = document.getElementById('welcome');
+    const composer    = document.getElementById('composer');
+    const msgInput    = document.getElementById('msg-input');
+    const btnSend     = document.getElementById('btn-send');
+    const btnAttach   = document.getElementById('btn-attach');
+    const resumeInput = document.getElementById('resume-input');
+    const badge       = document.getElementById('resume-badge');
+    const badgeName   = document.getElementById('resume-badge-name');
+    const badgeRemove = document.getElementById('resume-badge-remove');
+    const btnNewChat  = document.getElementById('btn-new-chat');
+
+    /* ── resume attach ── */
+    btnAttach.addEventListener('click', () => resumeInput.click());
+    resumeInput.addEventListener('change', () => {
+      resumeFile = resumeInput.files[0] || null;
+      if (resumeFile) { badgeName.textContent = resumeFile.name; badge.hidden = false; }
+    });
+    badgeRemove.addEventListener('click', () => {
+      resumeFile = null; resumeInput.value = ''; badge.hidden = true;
+    });
+
+    /* ── new chat ── */
+    btnNewChat.addEventListener('click', resetChat);
+
+    /* ── starter prompts ── */
+    document.querySelectorAll('.starter').forEach(btn => {
+      btn.addEventListener('click', () => { msgInput.value = btn.dataset.prompt; msgInput.focus(); });
+    });
+
+    /* ── keyboard ── */
+    msgInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+    composer.addEventListener('submit', e => { e.preventDefault(); send(); });
+
+    /* ═══════════════════════════════════════════
+       SEND  — handles both new run and resume
+    ═══════════════════════════════════════════ */
+    async function send() {
+      const text = msgInput.value.trim();
+      if (!text || waiting) return;
+
+      hideWelcome();
+      appendUser(text);
+      msgInput.value = '';
+      setWaiting(true);
+      const typingEl = appendTyping();
+
+      try {
+        const form = new FormData();
+        form.append('message', text);
+        if (resumeFile) {
+          form.append('resume', resumeFile);
+          resumeFile = null; resumeInput.value = ''; badge.hidden = true;
+        }
+
+        // If we were paused for clarification → resume endpoint, otherwise continue the same thread
+        const endpoint = needsInput
+          ? `/api/runs/${threadId}/resume`
+          : '/api/runs';
+
+        if (!needsInput) form.append('thread_id', threadId);
+
+        const res  = await fetch(endpoint, { method: 'POST', body: form });
+        const data = await res.json();
+
+        typingEl.remove();
+        // threadId is client-owned; no need to re-read it from the response
+
+        if (data.status === 'needs_input') {
+          needsInput = true;
+          appendClarifyCard(data.clarification_questions || []);
+        } else {
+          needsInput = false;
+          if (data.answer) appendAssistant(data.answer);
+        }
+
+      } catch (err) {
+        typingEl.remove();
+        appendError('Something went wrong. Please try again.');
+        console.error(err);
+      } finally {
+        setWaiting(false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       CLARIFICATION CARD
+       Shows the 1-3 questions as a styled card.
+       User types answers → submit → resume run.
+    ═══════════════════════════════════════════ */
+    function appendClarifyCard(questions) {
+      const row = document.createElement('div');
+      row.className = 'msg-row flex gap-3 items-start';
+
+      const qList = questions.map((q, i) => `<li>${escHtml(q)}</li>`).join('');
+
+      row.innerHTML = `
+        <div class="shrink-0 w-7 h-7 rounded-full bg-yellow-900/40 border border-yellow-600/40
+                    flex items-center justify-center text-xs mt-0.5">💬</div>
+        <div class="flex-1 clarify-card">
+          <div class="clarify-title">📋 A couple of quick questions</div>
+          <ol>${qList}</ol>
+          <textarea id="clarify-answer" rows="3"
+                    placeholder="Type your answers here… e.g. I want a backend role in London, open to hybrid"></textarea>
+          <div class="clarify-hint">Answer all questions in one message, then click Send Answers.</div>
+          <button class="clarify-btn" id="btn-clarify-submit">
+            <span>Send Answers</span>
+            <span style="font-size:14px">→</span>
+          </button>
+        </div>`;
+
+      feed.appendChild(row);
+      scrollBottom();
+
+      // Wire up the submit button inside the card
+      document.getElementById('btn-clarify-submit').addEventListener('click', async () => {
+        const answer = document.getElementById('clarify-answer').value.trim();
+        if (!answer) return;
+
+        // Lock the card
+        document.getElementById('clarify-answer').disabled    = true;
+        document.getElementById('btn-clarify-submit').disabled = true;
+
+        // Show the user's answer as a normal user bubble
+        appendUser(answer);
+        setWaiting(true);
+        const typingEl = appendTyping();
+
+        try {
+          const form = new FormData();
+          form.append('message', answer);
+
+          const res  = await fetch(`/api/runs/${threadId}/resume`, { method: 'POST', body: form });
+          const data = await res.json();
+
+          typingEl.remove();
+          // threadId stays the same — client owns it
+
+          if (data.status === 'needs_input') {
+            // Another round of questions (rare)
+            needsInput = true;
+            appendClarifyCard(data.clarification_questions || []);
+          } else {
+            needsInput = false;
+            if (data.answer) appendAssistant(data.answer);
+          }
+        } catch (err) {
+          typingEl.remove();
+          appendError('Something went wrong. Please try again.');
+          console.error(err);
+        } finally {
+          setWaiting(false);
+        }
+      });
+    }
+
+    /* ── render helpers ── */
+
+    function hideWelcome() { welcome.hidden = true; }
+
+    function resetChat() {
+      threadId = newThreadId();
+      needsInput = false;
+      localStorage.setItem('tms_thread_id', threadId);
+      resumeFile = null; resumeInput.value = ''; badge.hidden = true;
+      feed.querySelectorAll('.msg-row').forEach(el => el.remove());
+      welcome.hidden = false;
+      msgInput.value = ''; msgInput.focus();
+    }
+
+    function setWaiting(val) {
+      waiting = val;
+      btnSend.disabled  = val;
+      msgInput.disabled = val;
+    }
+
+    function appendUser(text) {
+      const row = document.createElement('div');
+      row.className = 'msg-row flex justify-end';
+      row.innerHTML = `
+        <div class="max-w-[80%] rounded-xl rounded-br-sm bg-accent/20 border border-accent/30
+                    px-4 py-2.5 text-sm text-dos leading-relaxed whitespace-pre-wrap">
+          ${escHtml(text)}
+        </div>`;
+      feed.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendAssistant(md) {
+      const row = document.createElement('div');
+      row.className = 'msg-row flex gap-3 items-start';
+      row.innerHTML = `
+        <div class="shrink-0 w-7 h-7 rounded-full bg-dpc/20 border border-dpc/30
+                    flex items-center justify-center text-xs text-dp mt-0.5">🔍</div>
+        <div class="flex-1 rounded-xl rounded-tl-sm bg-dsl border border-dov2
+                    px-4 py-3 text-sm text-dosv prose-scout">
+          ${renderMarkdown(md)}
+        </div>`;
+      feed.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendTyping() {
+      const row = document.createElement('div');
+      row.className = 'msg-row flex gap-3 items-start';
+      row.innerHTML = `
+        <div class="shrink-0 w-7 h-7 rounded-full bg-dpc/20 border border-dpc/30
+                    flex items-center justify-center text-xs text-dp mt-0.5">🔍</div>
+        <div class="rounded-xl rounded-tl-sm bg-dsl border border-dov2 px-4 py-3">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>`;
+      feed.appendChild(row);
+      scrollBottom();
+      return row;
+    }
+
+    function appendError(msg) {
+      const row = document.createElement('div');
+      row.className = 'msg-row flex gap-3 items-start';
+      row.innerHTML = `
+        <div class="shrink-0 w-7 h-7 rounded-full bg-red-900/40 border border-red-700/40
+                    flex items-center justify-center text-xs mt-0.5">⚠️</div>
+        <div class="flex-1 rounded-xl rounded-tl-sm bg-dsl border border-red-700/30
+                    px-4 py-3 text-sm text-red-400">${escHtml(msg)}</div>`;
+      feed.appendChild(row);
+      scrollBottom();
+    }
+
+    function scrollBottom() { feed.scrollTop = feed.scrollHeight; }
+
+    /* ── Markdown → HTML ── */
+    function renderMarkdown(md) {
+      let h = escHtml(md);
+      h = h.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+      h = h.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
+      h = h.replace(/^# (.+)$/gm,   '<h2>$1</h2>');
+      h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      h = h.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+      h = h.replace(/`([^`]+)`/g,     '<code>$1</code>');
+      h = h.replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+      h = h.replace(/(\|.+\|\n)+/g, m => {
+        const rows = m.trim().split('\n');
+        const th   = rows[0].split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
+        const trs  = rows.slice(2).map(r =>
+          '<tr>'+r.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('')+'</tr>'
+        ).join('');
+        return `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
+      });
+      h = h.replace(/(^- .+$\n?)+/gm, m => {
+        const items = m.trim().split('\n').map(l=>`<li>${l.replace(/^- /,'')}</li>`).join('');
+        return `<ul>${items}</ul>`;
+      });
+      h = h.replace(/(^\d+\. .+$\n?)+/gm, m => {
+        const items = m.trim().split('\n').map(l=>`<li>${l.replace(/^\d+\. /,'')}</li>`).join('');
+        return `<ol>${items}</ol>`;
+      });
+      h = h.replace(/\n{2,}/g, '</p><p>');
+      h = `<p>${h}</p>`;
+      h = h.replace(/<p>\s*<\/p>/g, '');
+      h = h.replace(/<p>(<(?:h[1-6]|ul|ol|pre|table))/g, '$1');
+      h = h.replace(/(<\/(?:h[1-6]|ul|ol|pre|table)>)<\/p>/g, '$1');
+      return h;
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+  })();
+  </script>
+</body>
+</html>
