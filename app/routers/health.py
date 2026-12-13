@@ -1,5 +1,5 @@
 """
-HEAD /api/health — simple liveness check.
+GET /api/health — simple liveness check.
 """
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -12,6 +12,6 @@ class HealthResponse(BaseModel):
     version: str
 
 
-@router.head("/health", response_model=HealthResponse)
+@router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
     return HealthResponse(status="ok", version="0.1.0")
