@@ -131,7 +131,10 @@ def intake(state: ScoutState) -> dict[str, Any]:
 
 def classify_intent(state: ScoutState) -> dict[str, Any]:
     result: IntentOutput = _intent_llm().invoke(
-        classify_intent_prompt(state.get("raw_request", ""))
+        classify_intent_prompt(
+            state.get("raw_request", ""),
+            history=state.get("history") or [],
+        )
     )
     intent = result.intent if result.intent in ("search", "general", "both_required") else "search"
     return {
@@ -215,6 +218,7 @@ def check_clarity(state: ScoutState) -> dict[str, Any]:
             raw=state.get("raw_request", ""),
             current_title=profile.get("current_title", ""),
             locations=profile.get("locations", []),
+            history=state.get("history") or [],
         )
     )
 
@@ -267,6 +271,7 @@ def plan_search(state: ScoutState) -> dict[str, Any]:
             raw=raw,
             answers=state.get("answers") or [],
             profile=state.get("resume_profile"),
+            history=state.get("history") or [],
         )
     )
 

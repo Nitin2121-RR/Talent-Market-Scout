@@ -4,15 +4,25 @@ Prompt builder functions for Talent Market Scout nodes.
 from app.guardrails import ANSWER_GENERAL_SYSTEM_PROMPT
 
 
-def classify_intent_prompt(raw: str) -> str:
+def classify_intent_prompt(raw: str, history: list[str] | None = None) -> str:
+    history_block = ""
+    if history:
+        history_block = (
+            "\nConversation so far:\n"
+            + "\n".join(f"Turn {i+1}: {h}" for i, h in enumerate(history))
+            + "\n"
+        )
     return (
-        "Classify into one intent:\n"
+        "Classify the NEW message into one intent:\n"
         "  'search'        — user wants live job postings / market data.\n"
         "  'general'       — career advice, salary questions, resume tips (no live search).\n"
         "  'both_required' — advice + live market data together.\n"
+        "Use prior turns to resolve ambiguous follow-ups "
+        "(e.g. 'what about London?' after a prior search → 'search').\n"
         "Doubt between search/both_required → both_required. "
-        "Doubt between general/search → search.\n\n"
-        f"Message: {raw}"
+        "Doubt between general/search → search.\n"
+        f"{history_block}"
+        f"\nNew message: {raw}"
     )
 
 
@@ -55,16 +65,35 @@ def resume_analysis_prompt(resume_text: str) -> str:
     return f"Extract a structured professional profile from this resume:\n\n{resume_text[:3000]}"
 
 
-def check_clarity_prompt(raw: str, current_title: str, locations: list) -> str:
+def check_clarity_prompt(
+    raw: str,
+    current_title: str,
+    locations: list,
+    history: list[str] | None = None,
+) -> str:
     ctx = f" (Resume: title='{current_title}', locations={locations})" if current_title else ""
+    history_block = ""
+    if history:
+        history_block = (
+            "\nPrior conversation:\n"
+            + "\n".join(f"Turn {i+1}: {h}" for i, h in enumerate(history))
+            + "\n"
+            "If role and location were established in a prior turn, treat them as known.\n"
+        )
     return (
-        f"Job search message: \"{raw}\"{ctx}\n\n"
-        "Does it specify a job role? A location/remote preference? "
-        "If either is missing, write 1–3 short clarifying questions."
+        f"Job search message: \"{raw}\"{ctx}\n"
+        f"{history_block}"
+        "Does the combined context specify a job role? A location/remote preference? "
+        "If either is still missing, write 1–3 short clarifying questions."
     )
 
 
-def plan_search_prompt(raw: str, answers: list[str], profile: dict | None) -> str:
+def plan_search_prompt(
+    raw: str,
+    answers: list[str],
+    profile: dict | None,
+    history: list[str] | None = None,
+) -> str:
     parts = [f"Request: {raw}"]
     if answers:
         parts.append(f"Answers: {' | '.join(answers)}")
@@ -73,6 +102,11 @@ def plan_search_prompt(raw: str, answers: list[str], profile: dict | None) -> st
             f"Resume: title={profile.get('current_title')}, "
             f"skills={profile.get('top_skills', [])[:5]}, "
             f"locations={profile.get('locations', [])}"
+        )
+    if history:
+        parts.append(
+            "Prior conversation (use to resolve role/location if not explicit above):\n"
+            + "\n".join(f"Turn {i+1}: {h}" for i, h in enumerate(history))
         )
     parts.append(
         "Build a job search plan. Silently fix typos in titles/locations. "
