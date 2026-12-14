@@ -80,14 +80,127 @@
       vertical-align: middle; overflow: hidden;
     }
 
-    /* ── markdown prose inside assistant bubbles ── */
-    .prose-scout h2  { font-size:1.05rem; font-weight:600; margin:1rem 0 .35rem; color:#CABEFF; }
-    .prose-scout h3  { font-size:.95rem;  font-weight:600; margin:.8rem 0 .3rem; color:#C9C4D8; }
-    .prose-scout p   { margin:.4rem 0; line-height:1.65; }
-    .prose-scout ul  { margin:.35rem 0 .35rem 1.1rem; list-style:disc; }
-    .prose-scout ol  { margin:.35rem 0 .35rem 1.1rem; list-style:decimal; }
-    .prose-scout li  { margin:.2rem 0; line-height:1.6; }
+    /* ── brief card wrapper ── */
+    .brief-card {
+      display: flex; flex-direction: column; gap: 0;
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid #2A2A2D;
+    }
+
+    /* ── brief section blocks ── */
+    .brief-section {
+      padding: .9rem 1.1rem;
+      border-bottom: 1px solid #2A2A2D;
+    }
+    .brief-section:last-child { border-bottom: none; }
+
+    .brief-section-label {
+      display: flex; align-items: center; gap: .45rem;
+      font-size: .7rem; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: #938EA1; margin-bottom: .55rem;
+    }
+    .brief-section-label .icon {
+      width: 18px; height: 18px; border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; flex-shrink: 0;
+    }
+
+    /* Summary section */
+    .brief-summary { background: #1B1B1E; }
+    .brief-summary .brief-section-label .icon { background: rgba(122,90,253,.18); }
+    .brief-summary p { font-size: .875rem; color: #C9C4D8; line-height: 1.65; margin: 0; }
+
+    /* Salary section */
+    .brief-salary { background: #191918; }
+    .brief-salary .brief-section-label .icon { background: rgba(52,211,153,.15); }
+    .salary-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem;
+    }
+    .salary-pill {
+      background: #242420; border: 1px solid #2A2A2D; border-radius: 10px;
+      padding: .55rem .7rem; text-align: center;
+    }
+    .salary-pill .pill-label {
+      font-size: .65rem; text-transform: uppercase; letter-spacing: .06em;
+      color: #938EA1; margin-bottom: .2rem;
+    }
+    .salary-pill .pill-value {
+      font-size: .9rem; font-weight: 700; color: #34D399; font-family: 'Red Hat Mono', monospace;
+    }
+    .salary-pill .pill-value.na { color: #484555; font-size: .8rem; }
+
+    /* Postings section */
+    .brief-postings { background: #1B1B1E; }
+    .brief-postings .brief-section-label .icon { background: rgba(202,190,255,.12); }
+    .posting-list { display: flex; flex-direction: column; gap: .4rem; }
+    .posting-item {
+      display: flex; align-items: flex-start; gap: .6rem;
+      background: #242427; border: 1px solid #2A2A2D; border-radius: 9px;
+      padding: .55rem .75rem; transition: background .12s;
+    }
+    .posting-item:hover { background: #2A2A2D; }
+    .posting-item .pi-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #7A5AFD; flex-shrink: 0; margin-top: .38rem;
+    }
+    .posting-item .pi-body { flex: 1; min-width: 0; }
+    .posting-item .pi-title {
+      font-size: .825rem; font-weight: 600; color: #E4E1E6;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .posting-item .pi-meta {
+      font-size: .75rem; color: #938EA1; margin-top: .1rem;
+    }
+    .posting-item .pi-salary {
+      font-size: .75rem; font-weight: 600; color: #34D399;
+      font-family: 'Red Hat Mono', monospace; white-space: nowrap; flex-shrink: 0;
+    }
+    .posting-item .pi-salary.na { color: #484555; }
+
+    /* Skills section */
+    .brief-skills { background: #191918; }
+    .brief-skills .brief-section-label .icon { background: rgba(251,191,36,.12); }
+    .skill-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .skill-chip {
+      font-size: .75rem; font-weight: 500; padding: .25rem .65rem;
+      border-radius: 9999px; border: 1px solid #2A2A2D;
+      background: #242427; color: #C9C4D8;
+    }
+
+    /* Recommendations section */
+    .brief-recs { background: #1B1B1E; }
+    .brief-recs .brief-section-label .icon { background: rgba(122,90,253,.18); }
+    .rec-list { display: flex; flex-direction: column; gap: .45rem; }
+    .rec-item {
+      display: flex; gap: .6rem; align-items: flex-start;
+      font-size: .825rem; color: #C9C4D8; line-height: 1.6;
+    }
+    .rec-item .rec-bullet {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #7A5AFD; flex-shrink: 0; margin-top: .52rem;
+    }
+
+    /* Resume fit badge */
+    .fit-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .3rem .75rem; border-radius: 9999px;
+      border: 1px solid rgba(52,211,153,.3);
+      background: rgba(52,211,153,.08);
+      font-size: .78rem; font-weight: 600; color: #34D399;
+    }
+
+    /* General (non-brief) assistant prose */
+    .prose-scout { font-size: .875rem; color: #C9C4D8; }
+    .prose-scout h2  { font-size:1rem; font-weight:700; margin:1.1rem 0 .4rem; color:#CABEFF; padding-bottom:.3rem; border-bottom:1px solid #2A2A2D; }
+    .prose-scout h3  { font-size:.9rem; font-weight:600; margin:.9rem 0 .3rem; color:#C9C4D8; }
+    .prose-scout p   { margin:.4rem 0; line-height:1.7; }
+    .prose-scout ul  { margin:.4rem 0 .4rem 0; list-style:none; padding:0; display:flex; flex-direction:column; gap:.25rem; }
+    .prose-scout ul li { padding-left:1.1rem; position:relative; }
+    .prose-scout ul li::before { content:"›"; color:#7A5AFD; position:absolute; left:0; font-weight:700; }
+    .prose-scout ol  { margin:.4rem 0 .4rem 1.4rem; list-style:decimal; display:flex; flex-direction:column; gap:.25rem; }
+    .prose-scout li  { margin:.25rem 0; line-height:1.65; }
     .prose-scout strong { color:#E4E1E6; font-weight:600; }
+    .prose-scout em { color:#C9C4D8; font-style:italic; }
     .prose-scout code {
       background:#0E0E11; border:1px solid #484555;
       border-radius:4px; padding:1px 5px;
@@ -95,13 +208,12 @@
     }
     .prose-scout pre {
       background:#0E0E11; border:1px solid #484555;
-      border-radius:8px; padding:.85rem 1rem;
-      overflow-x:auto; margin:.5rem 0;
+      border-radius:8px; padding:.85rem 1rem; overflow-x:auto; margin:.5rem 0;
     }
     .prose-scout pre code { background:none; border:none; padding:0; color:#E4E1E6; }
-    .prose-scout table { border-collapse:collapse; width:100%; margin:.5rem 0; font-size:.85rem; }
-    .prose-scout th   { background:#2A2A2D; color:#CABEFF; padding:.4rem .7rem; text-align:left; border:1px solid #484555; }
-    .prose-scout td   { padding:.35rem .7rem; border:1px solid #2A2A2D; }
+    .prose-scout table { border-collapse:collapse; width:100%; margin:.5rem 0; font-size:.82rem; }
+    .prose-scout th   { background:#2A2A2D; color:#CABEFF; padding:.4rem .7rem; text-align:left; border:1px solid #2A2A2D; }
+    .prose-scout td   { padding:.35rem .7rem; border:1px solid #242427; }
     .prose-scout tr:nth-child(even) td { background:#1B1B1E; }
     .prose-scout a    { color:#CABEFF; text-decoration:underline; }
 
@@ -125,13 +237,13 @@
     }
     .clarify-card ol   { margin: 0 0 .9rem 1.1rem; list-style: decimal; }
     .clarify-card li   { color: #E4E1E6; font-size: .875rem; line-height: 1.6; margin: .2rem 0; }
-    .clarify-card textarea {
+    .clarify-card .clarify-answer {
       width: 100%; background: #0f172a; border: 1px solid #484555;
       border-radius: 8px; padding: .6rem .8rem; color: #E4E1E6;
       font-size: .875rem; resize: none; outline: none;
       font-family: inherit; line-height: 1.5;
     }
-    .clarify-card textarea:focus { border-color: #FBBF24; }
+    .clarify-card .clarify-answer:focus { border-color: #FBBF24; }
     .clarify-card .clarify-hint  { font-size: .75rem; color: #64748b; margin-top: .35rem; }
     .clarify-card .clarify-btn {
       margin-top: .65rem; display: inline-flex; align-items: center; gap: .4rem;
@@ -404,10 +516,10 @@
         <div class="flex-1 clarify-card">
           <div class="clarify-title">📋 A couple of quick questions</div>
           <ol>${qList}</ol>
-          <textarea id="clarify-answer" rows="3"
+          <textarea class="clarify-answer" rows="3"
                     placeholder="Type your answers here… e.g. I want a backend role in London, open to hybrid"></textarea>
           <div class="clarify-hint">Answer all questions in one message, then click Send Answers.</div>
-          <button class="clarify-btn" id="btn-clarify-submit">
+          <button class="clarify-btn btn-clarify-submit">
             <span>Send Answers</span>
             <span style="font-size:14px">→</span>
           </button>
@@ -416,14 +528,17 @@
       feed.appendChild(row);
       scrollBottom();
 
-      // Wire up the submit button inside the card
-      document.getElementById('btn-clarify-submit').addEventListener('click', async () => {
-        const answer = document.getElementById('clarify-answer').value.trim();
+      // Wire up using scoped references so multiple cards never conflict
+      const answerEl = row.querySelector('.clarify-answer');
+      const submitBtn = row.querySelector('.btn-clarify-submit');
+
+      submitBtn.addEventListener('click', async () => {
+        const answer = answerEl.value.trim();
         if (!answer) return;
 
         // Lock the card
-        document.getElementById('clarify-answer').disabled    = true;
-        document.getElementById('btn-clarify-submit').disabled = true;
+        answerEl.disabled   = true;
+        submitBtn.disabled  = true;
 
         // Show the user's answer as a normal user bubble
         appendUser(answer);
@@ -493,12 +608,14 @@
     function appendAssistant(md) {
       const row = document.createElement('div');
       row.className = 'msg-row flex gap-3 items-start';
+
+      const isBrief = /^#\s*Market Brief|^##\s*(Summary|Salary Range|Top Postings)/im.test(md);
+
       row.innerHTML = `
         <div class="shrink-0 w-7 h-7 rounded-full bg-dpc/20 border border-dpc/30
                     flex items-center justify-center text-xs text-dp mt-0.5">🔍</div>
-        <div class="flex-1 rounded-xl rounded-tl-sm bg-dsl border border-dov2
-                    px-4 py-3 text-sm text-dosv prose-scout">
-          ${renderMarkdown(md)}
+        <div class="flex-1 min-w-0 ${isBrief ? '' : 'rounded-xl rounded-tl-sm bg-dsl border border-dov2 px-4 py-3 prose-scout'}">
+          ${isBrief ? renderBrief(md) : renderMarkdown(md)}
         </div>`;
       feed.appendChild(row);
       scrollBottom();
@@ -530,40 +647,264 @@
       scrollBottom();
     }
 
+    /* ═══════════════════════════════════════════
+       BRIEF RENDERER  — structured card layout
+       Parses the LLM Markdown brief into named
+       sections and renders each one distinctly.
+    ═══════════════════════════════════════════ */
+    function renderBrief(md) {
+      // Split into named sections
+      const sections = {};
+      let current = '__intro__';
+      sections[current] = [];
+
+      for (const line of md.split('\n')) {
+        const h2 = line.match(/^##\s+(.+)/);
+        if (h2) { current = h2[1].trim().toLowerCase(); sections[current] = []; }
+        else { (sections[current] = sections[current] || []).push(line); }
+      }
+
+      const get = key => {
+        const found = Object.entries(sections).find(([k]) => k.includes(key));
+        return found ? found[1].join('\n').trim() : '';
+      };
+
+      let html = '<div class="brief-card">';
+
+      // ── header intro line ──────────────────────────────────────────────
+      const intro = (sections['__intro__'] || []).filter(l => l.trim()).join(' ').trim();
+      if (intro) {
+        html += `<div class="brief-section brief-summary" style="background:#17171a;padding:.7rem 1.1rem;">
+          <p style="font-size:.78rem;color:#938EA1;margin:0;">${escHtml(intro)}</p>
+        </div>`;
+      }
+
+      // ── Summary ────────────────────────────────────────────────────────
+      const summaryText = get('summary');
+      if (summaryText) {
+        const lines = summaryText.split('\n').filter(l => l.trim())
+          .map(l => l.replace(/^\*+\s*/, '').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'));
+        html += `<div class="brief-section brief-summary">
+          <div class="brief-section-label">
+            <span class="icon">📊</span> Summary
+          </div>
+          <p>${lines.join(' ')}</p>
+        </div>`;
+      }
+
+      // ── Salary Range ───────────────────────────────────────────────────
+      const salaryText = get('salary');
+      if (salaryText) {
+        // Extract min / median / max values from text
+        const extract = (label) => {
+          const m = salaryText.match(new RegExp(label + '[:\\s]+([\\₹\\$€£]?[\\d,\\.]+(?:[kK]|\\s*(?:lakh|lac|LPA))?(?:\\s*/\\s*(?:year|yr|annum|pa))?)', 'i'));
+          return m ? m[1].trim() : null;
+        };
+        const minV = extract('min(?:imum)?');
+        const medV = extract('med(?:ian)?');
+        const maxV = extract('max(?:imum)?');
+        const nLine = salaryText.match(/\(.*?n\s*=\s*(\d+).*?\)/i);
+        const nCount = nLine ? nLine[1] : null;
+
+        html += `<div class="brief-section brief-salary">
+          <div class="brief-section-label">
+            <span class="icon">💰</span> Salary Range
+            ${nCount ? `<span style="margin-left:auto;font-size:.65rem;color:#484555;font-weight:400;text-transform:none;letter-spacing:0">from ${nCount} postings</span>` : ''}
+          </div>
+          <div class="salary-grid">
+            <div class="salary-pill">
+              <div class="pill-label">Minimum</div>
+              <div class="pill-value ${minV ? '' : 'na'}">${escHtml(minV || '—')}</div>
+            </div>
+            <div class="salary-pill">
+              <div class="pill-label">Median</div>
+              <div class="pill-value ${medV ? '' : 'na'}">${escHtml(medV || '—')}</div>
+            </div>
+            <div class="salary-pill">
+              <div class="pill-label">Maximum</div>
+              <div class="pill-value ${maxV ? '' : 'na'}">${escHtml(maxV || '—')}</div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // ── Top Postings ───────────────────────────────────────────────────
+      const postingsText = get('posting');
+      if (postingsText) {
+        const items = postingsText.split('\n')
+          .filter(l => l.trim().match(/^[-*•]|^\d+\./))
+          .map(l => l.replace(/^[-*•\d.]+\s*/, '').trim())
+          .filter(Boolean);
+
+        const postingItems = items.map(item => {
+          // Pattern: "Title @ Company (Location) — salary"
+          const m = item.match(/^(.+?)\s*@\s*(.+?)\s*[\(（](.+?)[\)）]\s*[—\-–]+\s*(.+)$/);
+          if (m) {
+            const [, title, company, loc, salary] = m;
+            const hasSalary = !/none|null|\?/i.test(salary);
+            return `<div class="posting-item">
+              <div class="pi-dot"></div>
+              <div class="pi-body">
+                <div class="pi-title">${escHtml(title.replace(/\*\*/g,'').trim())}</div>
+                <div class="pi-meta">${escHtml(company.trim())} · ${escHtml(loc.trim())}</div>
+              </div>
+              <div class="pi-salary ${hasSalary ? '' : 'na'}">${escHtml(hasSalary ? salary.trim() : '—')}</div>
+            </div>`;
+          }
+          // Fallback: render as plain item
+          const cleaned = item.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+          return `<div class="posting-item">
+            <div class="pi-dot"></div>
+            <div class="pi-body"><div class="pi-title" style="white-space:normal">${cleaned}</div></div>
+          </div>`;
+        }).join('');
+
+        html += `<div class="brief-section brief-postings">
+          <div class="brief-section-label">
+            <span class="icon">📋</span> Top Postings
+          </div>
+          <div class="posting-list">${postingItems || '<div style="font-size:.8rem;color:#484555;">No specific postings listed.</div>'}</div>
+        </div>`;
+      }
+
+      // ── In-Demand Skills ───────────────────────────────────────────────
+      const skillsText = get('skill');
+      if (skillsText) {
+        const skills = skillsText.split('\n')
+          .flatMap(l => l.split(/[*,·•]|(?:^-\s)/))
+          .map(s => s.replace(/\*\*/g,'').trim())
+          .filter(s => s.length > 1 && s.length < 50);
+
+        const chips = [...new Set(skills)]
+          .map(s => `<span class="skill-chip">${escHtml(s)}</span>`)
+          .join('');
+
+        html += `<div class="brief-section brief-skills">
+          <div class="brief-section-label">
+            <span class="icon">⚡</span> In-Demand Skills
+          </div>
+          <div class="skill-chips">${chips || escHtml(skillsText)}</div>
+        </div>`;
+      }
+
+      // ── Recommendations ────────────────────────────────────────────────
+      const recsText = get('rec');
+      if (recsText) {
+        const recs = recsText.split('\n')
+          .filter(l => l.trim().match(/^[-*•]|^\d+\./))
+          .map(l => l.replace(/^[-*•\d.]+\s*/, '').trim())
+          .filter(Boolean);
+
+        const recItems = recs.map(r => {
+          const cleaned = r.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+          return `<div class="rec-item"><div class="rec-bullet"></div><div>${cleaned}</div></div>`;
+        }).join('');
+
+        html += `<div class="brief-section brief-recs">
+          <div class="brief-section-label">
+            <span class="icon">💡</span> Recommendations
+          </div>
+          <div class="rec-list">${recItems}</div>
+        </div>`;
+      }
+
+      html += '</div>';
+      return html;
+    }
+
     function scrollBottom() { feed.scrollTop = feed.scrollHeight; }
 
-    /* ── Markdown → HTML ── */
+    /* ── Markdown → HTML (for general/advice replies) ── */
     function renderMarkdown(md) {
-      let h = escHtml(md);
-      h = h.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-      h = h.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
-      h = h.replace(/^# (.+)$/gm,   '<h2>$1</h2>');
-      h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      h = h.replace(/\*(.+?)\*/g,     '<em>$1</em>');
-      h = h.replace(/`([^`]+)`/g,     '<code>$1</code>');
-      h = h.replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-      h = h.replace(/(\|.+\|\n)+/g, m => {
-        const rows = m.trim().split('\n');
-        const th   = rows[0].split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
-        const trs  = rows.slice(2).map(r =>
-          '<tr>'+r.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('')+'</tr>'
-        ).join('');
-        return `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
-      });
-      h = h.replace(/(^- .+$\n?)+/gm, m => {
-        const items = m.trim().split('\n').map(l=>`<li>${l.replace(/^- /,'')}</li>`).join('');
-        return `<ul>${items}</ul>`;
-      });
-      h = h.replace(/(^\d+\. .+$\n?)+/gm, m => {
-        const items = m.trim().split('\n').map(l=>`<li>${l.replace(/^\d+\. /,'')}</li>`).join('');
-        return `<ol>${items}</ol>`;
-      });
-      h = h.replace(/\n{2,}/g, '</p><p>');
-      h = `<p>${h}</p>`;
-      h = h.replace(/<p>\s*<\/p>/g, '');
-      h = h.replace(/<p>(<(?:h[1-6]|ul|ol|pre|table))/g, '$1');
-      h = h.replace(/(<\/(?:h[1-6]|ul|ol|pre|table)>)<\/p>/g, '$1');
-      return h;
+      // ── Step 1: normalise the LLM's inline-bullet style ──────────────
+      // The LLM collapses lists onto one line, using " * " as a separator:
+      //   "* **Python:** text * **SQL:** text * **Java:** text"
+      // We split on every " * " that is NOT inside **bold** markers.
+      // Strategy: replace "**...**" spans with placeholders, split on
+      // " * ", then restore — avoids any lookbehind (unreliable in some
+      // JS engines).
+      const normalised = md.split('\n').flatMap(raw => {
+        const line = raw.trimEnd();
+
+        // Only process lines that look like a collapsed bullet run:
+        // must contain at least two bullet-separator candidates " * "
+        if ((line.match(/ \* /g) || []).length < 1) return [line];
+
+        // Temporarily hide **bold** content so we don't split inside it
+        const bolds = [];
+        const masked = line.replace(/\*\*[\s\S]+?\*\*/g, m => {
+          bolds.push(m);
+          return `\x00${bolds.length - 1}\x00`;
+        });
+
+        // Split on " * " separators in the masked string
+        const parts = masked.split(/ \* /);
+        if (parts.length < 2) return [line]; // nothing to split
+
+        // Restore bold markers in each part
+        const restore = s => s.replace(/\x00(\d+)\x00/g, (_, i) => bolds[i]);
+
+        return parts.map((p, i) => {
+          const restored = restore(p).trim();
+          // First part may already start with "* "; others need the prefix
+          if (i === 0) return restored.startsWith('* ') ? restored : (restored ? '* ' + restored : null);
+          return restored ? '* ' + restored : null;
+        }).filter(Boolean);
+      }).join('\n');
+
+      // ── Step 2: line-by-line parser ───────────────────────────────────
+      const lines = normalised.split('\n');
+      const out = [];
+      let inUl = false, inOl = false;
+
+      const closeList = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+
+      const inline = str => {
+        // Process bold first, then single-star italic on what remains
+        let s = str.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        // Now only stray single * remain — treat them as italic delimiters
+        s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+        s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        return s;
+      };
+
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+
+        if (!line.trim()) { closeList(); continue; }
+
+        const h1 = line.match(/^#\s+(.+)/);
+        const h2 = line.match(/^##\s+(.+)/);
+        const h3 = line.match(/^###\s+(.+)/);
+        const ul = line.match(/^[-*•]\s+(.+)/);
+        const ol = line.match(/^(\d+)[.)]\s+(.+)/);
+        const hr = line.match(/^[-_*]{3,}$/);
+
+        if (h2 || h1) {
+          closeList();
+          out.push(`<h2>${inline(escHtml((h2||h1)[1]))}</h2>`);
+        } else if (h3) {
+          closeList();
+          out.push(`<h3>${inline(escHtml(h3[1]))}</h3>`);
+        } else if (ul) {
+          if (!inUl) { closeList(); out.push('<ul>'); inUl = true; }
+          out.push(`<li>${inline(escHtml(ul[1]))}</li>`);
+        } else if (ol) {
+          if (!inOl) { closeList(); out.push('<ol>'); inOl = true; }
+          out.push(`<li>${inline(escHtml(ol[2]))}</li>`);
+        } else if (hr) {
+          closeList();
+          out.push('<hr style="border-color:#2A2A2D;margin:.6rem 0;">');
+        } else {
+          closeList();
+          out.push(`<p>${inline(escHtml(line))}</p>`);
+        }
+      }
+      closeList();
+      return out.join('').replace(/<p>\s*<\/p>/g, '');
     }
 
     function escHtml(str) {
