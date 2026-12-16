@@ -1,8 +1,8 @@
-"""
+﻿"""
 Node implementations for Talent Market Scout.
 
-Schemas  → app/schemas_llm.py
-Prompts  → app/prompts.py
+Schemas  â†’ app/schemas_llm.py
+Prompts  â†’ app/prompts.py
 """
 
 import os
@@ -30,10 +30,8 @@ from app.tools import search_adzuna, search_jooble
 from app.stats import dedupe, salary_stats, confidence_score
 
 
-# ---------------------------------------------------------------------------
 # LLM singletons
 # Primary : OpenAI gpt-4o-mini  |  Fallback : Gemini 3.5 Flash-Lite
-# ---------------------------------------------------------------------------
 
 def _make_llms():
     primary = ChatGoogleGenerativeAI(
@@ -113,9 +111,7 @@ def _text(content) -> str:
     return str(content)
 
 
-# ---------------------------------------------------------------------------
 # intake
-# ---------------------------------------------------------------------------
 
 def intake(state: ScoutState) -> dict[str, Any]:
     return {
@@ -125,9 +121,7 @@ def intake(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # classify_intent
-# ---------------------------------------------------------------------------
 
 def classify_intent(state: ScoutState) -> dict[str, Any]:
     result: IntentOutput = _intent_llm().invoke(
@@ -140,21 +134,35 @@ def classify_intent(state: ScoutState) -> dict[str, Any]:
     return {
         "intent":        intent,
         "intent_reason": result.reason,
-        "run_notes":     [f"classify_intent: {intent} — {result.reason}"],
+        "run_notes":     [f"classify_intent: {intent} â€” {result.reason}"],
     }
 
 
-# ---------------------------------------------------------------------------
+# join_intake  â€” barrier node after the parallel classify_intent / resume_analysis
+# LangGraph merges both nodes' state writes before this node runs, so intent
+# and resume_profile are already in state.  This node is a pure pass-through.
+
+def join_intake(state: ScoutState) -> dict[str, Any]:
+    intent  = state.get("intent", "unknown")
+    profile = state.get("resume_profile")
+    has_resume = profile is not None
+    return {
+        "run_notes": [
+            f"join_intake: intent={intent}, resume_profile={'present' if has_resume else 'absent'}"
+        ],
+    }
+
+
 # answer_general
 # Used by both "general" and "both_required" intents.
-# "general"       → plain career/job-market advice, no live data.
-# "both_required" → runs AFTER write_brief/no_data_brief, so analysis and
+# "general"       â†’ plain career/job-market advice, no live data.
+# "both_required" â†’ runs AFTER write_brief/no_data_brief, so analysis and
 #                   brief_md are already in state; uses the enriched prompt.
-# ---------------------------------------------------------------------------
 
 def answer_general(state: ScoutState) -> dict[str, Any]:
-    intent  = state.get("intent", "general")
-    history = state.get("history") or []
+    intent         = state.get("intent", "general")
+    history        = state.get("history") or []
+    resume_profile = state.get("resume_profile")
 
     if intent == "both_required":
         analysis = state.get("analysis") or {}
@@ -170,22 +178,25 @@ def answer_general(state: ScoutState) -> dict[str, Any]:
             resume_fit=analysis.get("resume_fit"),
             brief_md=state.get("brief_md", ""),
             history=history,
+            resume_profile=resume_profile,
         )
         note = "answer_general: responded with live market data (both_required)"
     else:
-        messages = answer_general_messages(state.get("raw_request", ""), history=history)
-        note     = "answer_general: responded"
+        messages = answer_general_messages(
+            state.get("raw_request", ""),
+            history=history,
+            resume_profile=resume_profile,
+        )
+        note = "answer_general: responded"
 
     resp = _plain_llm().invoke(messages)
     return {
-        "response": _text(resp.content),
+        "response":  _text(resp.content),
         "run_notes": [note],
     }
 
 
-# ---------------------------------------------------------------------------
 # resume_analysis
-# ---------------------------------------------------------------------------
 
 def resume_analysis(state: ScoutState) -> dict[str, Any]:
     text = state.get("resume_text") or ""
@@ -199,9 +210,7 @@ def resume_analysis(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # check_clarity
-# ---------------------------------------------------------------------------
 
 def check_clarity(state: ScoutState) -> dict[str, Any]:
     answers = state.get("answers") or []
@@ -231,7 +240,7 @@ def check_clarity(state: ScoutState) -> dict[str, Any]:
             "questions":           questions,
             "run_notes": [
                 f"check_clarity: has_role={result.has_role}, "
-                f"has_location={result.has_location} → {len(questions)} question(s)"
+                f"has_location={result.has_location} â†’ {len(questions)} question(s)"
             ],
         }
 
@@ -240,14 +249,12 @@ def check_clarity(state: ScoutState) -> dict[str, Any]:
         "questions":           [],
         "run_notes": [
             f"check_clarity: has_role={result.has_role}, "
-            f"has_location={result.has_location} → clear"
+            f"has_location={result.has_location} â†’ clear"
         ],
     }
 
 
-# ---------------------------------------------------------------------------
-# clarify  — interrupt() pauses here until user answers
-# ---------------------------------------------------------------------------
+# clarify  â€” interrupt() pauses here until user answers
 
 def clarify(state: ScoutState) -> dict[str, Any]:
     user_answer: str = interrupt(state.get("questions") or [])
@@ -260,9 +267,7 @@ def clarify(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # plan_search
-# ---------------------------------------------------------------------------
 
 def plan_search(state: ScoutState) -> dict[str, Any]:
     raw     = state.get("raw_request", "")
@@ -291,9 +296,7 @@ def plan_search(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # fetch_postings
-# ---------------------------------------------------------------------------
 
 def fetch_postings(state: ScoutState) -> dict[str, Any]:
     plan = state.get("search_plan") or {}
@@ -322,9 +325,7 @@ def fetch_postings(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # broaden
-# ---------------------------------------------------------------------------
 
 def broaden(state: ScoutState) -> dict[str, Any]:
     plan  = dict(state.get("search_plan") or {})
@@ -366,9 +367,7 @@ def broaden(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # analyse
-# ---------------------------------------------------------------------------
 
 def analyse(state: ScoutState) -> dict[str, Any]:
     postings    = state.get("postings") or []
@@ -422,9 +421,7 @@ def analyse(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # write_brief
-# ---------------------------------------------------------------------------
 
 def write_brief(state: ScoutState) -> dict[str, Any]:
     analysis = state.get("analysis") or {}
@@ -434,7 +431,7 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
     top_postings_text = "\n".join(
         f"- {p.get('title','?')} @ {p.get('company',{}).get('display_name','?')} "
         f"({p.get('location',{}).get('display_name','?')}) "
-        f"— {p.get('salary_min','?')}–{p.get('salary_max','?')}"
+        f"â€” {p.get('salary_min','?')}â€“{p.get('salary_max','?')}"
         for p in postings[:10]
     )
 
@@ -467,9 +464,7 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # no_data_brief
-# ---------------------------------------------------------------------------
 
 def no_data_brief(state: ScoutState) -> dict[str, Any]:
     plan  = state.get("search_plan") or {}
@@ -492,13 +487,11 @@ def no_data_brief(state: ScoutState) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # save_history
 # Receives the draft `response` from whichever path ran (general / search /
 # both_required) plus the full conversation history accumulated so far.
 # The LLM synthesises a single, coherent final reply that is consistent with
 # what was said in earlier turns, then appends it to `history`.
-# ---------------------------------------------------------------------------
 
 def save_history(state: ScoutState) -> dict[str, Any]:
     draft   = state.get("response") or ""

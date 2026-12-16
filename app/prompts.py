@@ -26,8 +26,24 @@ def classify_intent_prompt(raw: str, history: list[str] | None = None) -> str:
     )
 
 
-def answer_general_messages(raw: str, history: list[str] | None = None) -> list[dict]:
-    msgs: list[dict] = [{"role": "system", "content": ANSWER_GENERAL_SYSTEM_PROMPT}]
+def answer_general_messages(
+    raw: str,
+    history: list[str] | None = None,
+    resume_profile: dict | None = None,
+) -> list[dict]:
+    resume_block = ""
+    if resume_profile and resume_profile.get("current_title"):
+        resume_block = (
+            f"\n\nCandidate profile from uploaded resume:\n"
+            f"- Title: {resume_profile.get('current_title')}\n"
+            f"- Experience: ~{resume_profile.get('years_exp', 0)} years\n"
+            f"- Skills: {', '.join(resume_profile.get('top_skills', [])[:8])}\n"
+            f"- Industries: {', '.join(resume_profile.get('industries', []))}\n"
+            f"- Locations: {', '.join(resume_profile.get('locations', []))}\n"
+            f"- Summary: {resume_profile.get('summary', '')}"
+        )
+    system = ANSWER_GENERAL_SYSTEM_PROMPT + resume_block
+    msgs: list[dict] = [{"role": "system", "content": system}]
     for past in (history or []):
         msgs.append({"role": "assistant", "content": past})
     msgs.append({"role": "user", "content": raw})
@@ -45,14 +61,25 @@ def answer_general_both_messages(
     resume_fit: float | None,
     brief_md: str,
     history: list[str] | None = None,
+    resume_profile: dict | None = None,
 ) -> list[dict]:
     fit_line = f", fit: {resume_fit:.0%}" if resume_fit else ""
+    resume_block = ""
+    if resume_profile and resume_profile.get("current_title"):
+        resume_block = (
+            f"\nCandidate profile:\n"
+            f"- Title: {resume_profile.get('current_title')}\n"
+            f"- Experience: ~{resume_profile.get('years_exp', 0)} years\n"
+            f"- Skills: {', '.join(resume_profile.get('top_skills', [])[:8])}\n"
+            f"- Summary: {resume_profile.get('summary', '')}\n"
+        )
     system = (
         "You are Talent Market Scout. Answer using the live market data below.\n\n"
         f"Role: {role} | Location: {location} | Postings: {posting_count} ({confidence:.0%} confidence)\n"
         f"Salary — min: {salary.get('min')}, median: {salary.get('median')}, max: {salary.get('max')}{fit_line}\n"
-        f"Top skills: {', '.join(top_skills)}\n\n"
-        f"Brief:\n{brief_md}"
+        f"Top skills: {', '.join(top_skills)}\n"
+        f"{resume_block}"
+        f"\nBrief:\n{brief_md}"
     )
     msgs: list[dict] = [{"role": "system", "content": system}]
     for past in (history or []):

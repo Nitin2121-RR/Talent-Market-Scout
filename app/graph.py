@@ -2,35 +2,38 @@
 LangGraph graph for Talent Market Scout.
 
 Flow:
-    intake → classify_intent
-                ├─ general        → answer_general ──────────────────────┐
-                ├─ search         → resume_analysis ──┐                  │
-                └─ both_required  → resume_analysis ──┤                  │
-                                                       ▼                  │
-                                          check_clarity                   │
-                                              ├─ needs clarification → clarify ⏸ → plan_search
-                                              └─ clear               → plan_search
-                                          → fetch_postings                │
-                                              ├─ thin  → broaden (max 2×) │
-                                              ├─ good  → analyse → write_brief
-                                              │                     ├─ search        ─┐│
-                                              │                     └─ both_required → answer_general
-                                              └─ zero  → no_data_brief              ││
-                                                              ├─ search        ──────┘│
-                                                              └─ both_required → answer_general
-                                                                                      │
+    intake
+      ├─ (Send) → classify_intent  ─┐
+      └─ (Send) → resume_analysis  ─┤  (parallel)
+                                     ▼
+                               join_intake
+                                   ├─ general        → answer_general ──────────────────┐
+                                   ├─ search         → check_clarity                    │
+                                   └─ both_required  → check_clarity                    │
+                                          ├─ needs clarification → clarify ⏸ → plan_search
+                                          └─ clear               → plan_search
+                                       → fetch_postings
+                                           ├─ thin  → broaden (max 2×)
+                                           ├─ good  → analyse → write_brief
+                                           │                     ├─ search        ───────┤
+                                           │                     └─ both_required → answer_general
+                                           └─ zero  → no_data_brief
+                                                           ├─ search        ────────────┤
+                                                           └─ both_required → answer_general
+                                                                                        │
                                                                               save_history → END
 """
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.types import Command
+from langgraph.types import Send
 
 from app.state import ScoutState
 from app.nodes import (
     intake,
     classify_intent,
-    answer_general,
     resume_analysis,
+    join_intake,
+    answer_general,
     check_clarity,
     clarify,
     plan_search,
@@ -44,11 +47,23 @@ from app.nodes import (
 
 
 # ---------------------------------------------------------------------------
+# Fan-out: intake → [classify_intent, resume_analysis] in parallel
+# ---------------------------------------------------------------------------
+
+def _fan_out(state: ScoutState) -> list[Send]:
+    """Dispatch classify_intent and resume_analysis simultaneously."""
+    return [
+        Send("classify_intent", state),
+        Send("resume_analysis", state),
+    ]
+
+
+# ---------------------------------------------------------------------------
 # Routing functions
 # ---------------------------------------------------------------------------
 
 def _route_intent(state: ScoutState) -> str:
-    return "answer_general" if state.get("intent") == "general" else "resume_analysis"
+    return "answer_general" if state.get("intent") == "general" else "check_clarity"
 
 
 def _route_clarity(state: ScoutState) -> str:
@@ -74,7 +89,6 @@ def _route_after_broaden(state: ScoutState) -> str:
 
 
 def _route_after_brief(state: ScoutState) -> str:
-    """After write_brief or no_data_brief — both_required goes to answer_general."""
     return "answer_general" if state.get("intent") == "both_required" else "save_history"
 
 
@@ -87,8 +101,9 @@ def build_graph(checkpointer: MemorySaver):
 
     builder.add_node("intake",          intake)
     builder.add_node("classify_intent", classify_intent)
-    builder.add_node("answer_general",  answer_general)
     builder.add_node("resume_analysis", resume_analysis)
+    builder.add_node("join_intake",     join_intake)
+    builder.add_node("answer_general",  answer_general)
     builder.add_node("check_clarity",   check_clarity)
     builder.add_node("clarify",         clarify)
     builder.add_node("plan_search",     plan_search)
@@ -99,16 +114,21 @@ def build_graph(checkpointer: MemorySaver):
     builder.add_node("no_data_brief",   no_data_brief)
     builder.add_node("save_history",    save_history)
 
+    # intake fans out to both parallel nodes
     builder.set_entry_point("intake")
-    builder.add_edge("intake", "classify_intent")
+    builder.add_conditional_edges("intake", _fan_out, ["classify_intent", "resume_analysis"])
 
+    # both parallel nodes converge on join_intake
+    builder.add_edge("classify_intent", "join_intake")
+    builder.add_edge("resume_analysis", "join_intake")
+
+    # join_intake routes by intent
     builder.add_conditional_edges(
-        "classify_intent", _route_intent,
-        {"answer_general": "answer_general", "resume_analysis": "resume_analysis"},
+        "join_intake", _route_intent,
+        {"answer_general": "answer_general", "check_clarity": "check_clarity"},
     )
 
-    builder.add_edge("answer_general",  "save_history")
-    builder.add_edge("resume_analysis", "check_clarity")
+    builder.add_edge("answer_general", "save_history")
 
     builder.add_conditional_edges(
         "check_clarity", _route_clarity,
@@ -130,19 +150,16 @@ def build_graph(checkpointer: MemorySaver):
 
     builder.add_edge("analyse", "write_brief")
 
-    # write_brief → save_history (search) or answer_general (both_required)
     builder.add_conditional_edges(
         "write_brief", _route_after_brief,
         {"answer_general": "answer_general", "save_history": "save_history"},
     )
 
-    # no_data_brief → save_history (search) or answer_general (both_required)
     builder.add_conditional_edges(
         "no_data_brief", _route_after_brief,
         {"answer_general": "answer_general", "save_history": "save_history"},
     )
 
-    # save_history is the single exit point for every path
     builder.add_edge("save_history", END)
 
     return builder.compile(checkpointer=checkpointer)
